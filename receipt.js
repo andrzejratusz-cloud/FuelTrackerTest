@@ -24,13 +24,15 @@
    const isFuel=/(?:\bON\b|DIESEL|VERVA|EFECTA|BENZYNA|EUROSUPER|\bPB\s*9[58]\b|\bE\s*9[58]\b|\bLPG\b|PALIWO|FUEL)/.test(line+' '+prev);
    if(isFuel&&units.length){const amounts=[...line.matchAll(/\b\d{1,6}[,.]\d{2}(?=[A-Z]?(?:\s|$))/g)];const last=amounts.at(-1);const lastUnit=units.at(-1);if(last&&last.index>lastUnit.index+lastUnit[0].length&&/\s[X×*]\s*\d|\d\s*[X×*]\s*\d/.test(line)){const n=decimal(last[0]);if(n>0)fuelCosts.push(n);}}
    const clean=normalized(line);
+   const printedDate=dateValue(line);if(printedDate)dates.push(printedDate);
    if(/^WARTOSC\s*[:=]?\s*$/.test(clean)){const found=numbers(lines[i+1]||'');if(found.length===1)fuelCosts.push(found[0]);}
    if(/CENA\s*(?:ZA\s*)?(?:LITR|1\s*L|\/\s*L)/.test(clean)){const found=numbers(line);if(found.length===1&&found[0]>=1&&found[0]<=30)prices.push(found[0]);}
    if(/\bDATA(?:\s*\/\s*CZAS)?\b/.test(clean)){
     const value=dateValue(line)||(/^DATA(?:\s*\/\s*CZAS)?\s*:?$/.test(clean)?dateValue(lines[i+1]||''):null);if(value)dates.push(value);
    }
-   if(/\bPRZEBIEG\b/.test(clean)){
-    const source=clean.slice(clean.indexOf('PRZEBIEG')+8).trim()||lines[i+1]||'';
+   const odometerLabel=clean.match(/\b(?:PRZEBIEG|BIEG\s+KM)\b/);
+   if(odometerLabel){
+    const source=clean.slice(odometerLabel.index+odometerLabel[0].length).replace(/^\s*KM\s*[:=;]?/,'').trim()||lines[i+1]||'';
     const match=source.match(/^\s*[:=]?\s*(\d{1,3}(?:[ .]\d{3})+|\d{1,8})(?:\s*KM)?(?:\s|$)/);
     if(match){const n=Number(match[1].replace(/[ .]/g,''));if(Number.isFinite(n)&&n>=0&&n<100000000)odometers.push(n);}
    }
@@ -138,7 +140,7 @@
   }
   return rows;
  }
- function parseReceipt(text) {
+ function parseReceiptCore(text) {
   const legacy = parseLegacyReceipt(text);
   const rows = parseFuelRows(text);
   const receiptTotal = legacy.receiptTotal;
@@ -164,6 +166,71 @@
   }
   warnings.push(...legacy.warnings.filter(warning => /daty|przebiegi/.test(warning)));
   return {...legacy, ...row, cost:row.fuelTotal, receiptTotal, warnings};
+ }
+
+ // Circle K prints quantity before unit price and may omit an item-value column.
+ function parseCircleReceipt(text, legacy) {
+  const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/Ł/g,'L').toUpperCase();
+  const lines=String(text).split(/\r?\n/).map(line=>line.trim());
+  const header=lines.findIndex(line=>/(?:JM|JN).*ILOSC.*CENA/.test(normalize(line)));
+  if(header<0)return null;
+  const items=[],fuels=[],warnings=[],derivedFields=[];
+  let uncertain=false;
+  for(let index=header+1;index<lines.length;index++){
+   const line=normalize(lines[index]);
+   if(/\b(?:SUMA|KARTA|PRZEBIEG|TYP KARTY|NUMER KARTY)\b/.test(line))break;
+   const unit=line.match(/\b(LITRY|LITR|LTR|L|SZT|PCS)\b/);
+   if(!unit)continue;
+   const cells=[...line.slice(unit.index+unit[0].length).matchAll(/[0-9OIS]+\s*[,.]\s*[0-9OIS]{1,3}(?![0-9OIS])/g)];
+   if(cells.length!==2){uncertain=true;continue;}
+   const value=cell=>Number(cell[0].replace(/\s/g,'').replace(/O/g,'0').replace(/I/g,'1').replace(/S/g,'5').replace(',','.'));
+   const quantity=value(cells[0]),price=value(cells[1]);
+   if(!(quantity>0&&quantity<=2000&&price>0&&price<1000000)){uncertain=true;continue;}
+   const amount=Math.round(Math.round(quantity*1000)*Math.round(price*100)/1000)/100;
+   const name=lines[index].slice(0,unit.index).replace(/^[\s=|_.-]*\d+[\s.]+/,'').trim();
+   const corrected=cells.some(cell=>/[OIS]/.test(cell[0]));
+   if(corrected)uncertain=true;
+   if(/^(?:LITRY|LITR|LTR|L)$/.test(unit[1])){
+    if(price>30){uncertain=true;continue;}
+    fuels.push({fuelType:name,liters:quantity,pricePerLiter:price,fuelTotal:amount});
+   }else{
+    const serviceName=name.match(/MYJNIA.*|PARKING.*|KARNET.*/i)?.[0]||name;
+    if(!serviceName){uncertain=true;continue;}
+    items.push({name:serviceName,amount});
+   }
+  }
+  if(!fuels.length&&!items.length)return {...legacy,receiptTotal:legacy.receiptTotal,fuelTotal:null,liters:null,pricePerLiter:null,fuelType:null,items:[],derivedFields:[],confidence:'low',warnings:['Nie odczytano wiarygodnie pozycji Circle K. Sprawdź zdjęcie przed potwierdzeniem.']};
+  const calculatedCents=[...fuels.map(fuel=>fuel.fuelTotal),...items.map(item=>item.amount)].reduce((sum,amount)=>sum+Math.round(amount*100),0);
+  const receiptTotal=legacy.receiptTotal;
+  if(receiptTotal===null){uncertain=true;derivedFields.push('receiptTotal');warnings.push('Łączny koszt obliczono z pozycji paragonu. Potwierdź odczyt.');}
+  else if(Math.abs(Math.round(receiptTotal*100)-calculatedCents)>2){uncertain=true;warnings.push('Suma pozycji Circle K różni się od sumy paragonu. Sprawdź odczyt.');}
+  if(fuels.length>1){uncertain=true;warnings.push('Odczytano kilka pozycji paliwa. Wybierz dane ręcznie.');}
+  const fuel=fuels.length===1?fuels[0]:null;
+  if(fuel)derivedFields.push('fuelTotal');
+  // Item amounts are calculated from the two printed columns, then checked against the receipt sum.
+  const confidence=uncertain?'low':'medium';
+  return {...legacy,receiptTotal:receiptTotal??calculatedCents/100,cost:fuel?.fuelTotal??receiptTotal??calculatedCents/100,
+   fuelTotal:fuel?.fuelTotal??null,liters:fuel?.liters??null,pricePerLiter:fuel?.pricePerLiter??null,
+   fuelType:fuel?.fuelType??null,items,derivedFields,confidence,warnings:[...warnings,...legacy.warnings.filter(warning=>/daty|przebiegi/.test(warning))]};
+ }
+
+ function parseReceipt(text){
+  const circle=parseCircleReceipt(text,parseLegacyReceipt(text));
+  if(circle)return circle;
+  const parsed=parseReceiptCore(text);
+  const items=[];
+  for(const rawLine of String(text).split(/\r?\n/)){
+   const line=rawLine.trim();
+   // Only numbered product lines with an explicit piece unit or known service.
+   if(!/^\d+\s+/.test(line)||!/(?:\bszt\b|\bpcs\b|myjnia|parking|karnet|kawa|coffee|kanapka|sandwich)/i.test(line))continue;
+   if(/BENZ|PB\s*9[58]|DIESEL|\bON\b|LPG/i.test(line))continue;
+   const values=[...line.matchAll(/\d+[,.]\d{2}(?!\d)/g)];
+   if(!values.length)continue;
+   const amount=decimal(values.at(-1)[0]);
+   const name=line.slice(0,values[0].index).replace(/^\d+\s+/,'').trim().replace(/\s+[A-Z]$/,'').trim();
+   if(amount>=0&&name)items.push({name,amount});
+  }
+  return {...parsed,items};
  }
 
  if(typeof module!=='undefined'&&module.exports){module.exports={parseReceipt};return;}
@@ -215,14 +282,14 @@
     if(token!==generation)return null;image=await decode(Array.isArray(converted)?converted[0]:converted);
    }catch(error){throw Error('Nie udało się odczytać HEIC. '+String(error?.message||error||'Nieobsługiwany wariant pliku.').slice(0,180)+' Możesz wybrać JPG.');}finally{clearTimeout(timeout);}
   }
-   const scale=Math.min(1,2200/Math.max(image.naturalWidth,image.naturalHeight));
+   const scale=Math.min(2,3200/Math.max(image.naturalWidth,image.naturalHeight));
    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
-   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);return canvas;
+   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.filter='grayscale(1) contrast(1.2)';ctx.drawImage(image,0,0,canvas.width,canvas.height);return canvas;
  }
  async function scan(event){
   const file=event.target.files?.[0];event.target.value='';if(!file)return;
   reset();const token=generation;scanBusy=true;$('receiptCancel').hidden=false;
-  const before=Object.fromEntries(['cost','liters','kind','date','km'].map(id=>[id,$(id).value]));let activeWorker=null,timeout=null,abandoned=false;
+  const before=Object.fromEntries(['cost','liters','kind','date','km'].map(id=>[id,$(id).value]));const beforeTransaction=window.FuelTransactionForm?.fingerprint();let activeWorker=null,timeout=null,abandoned=false;
   try{
    message('Przygotowywanie zdjęcia…');const canvas=await prepare(file,token);if(token!==generation||!canvas)return;
    $('receiptImage').src=canvas.toDataURL('image/jpeg',.85);$('receiptImage').hidden=false;
@@ -235,12 +302,15 @@
      logger:event=>{if(token===generation&&!abandoned)message(event.status==='recognizing text'?'Odczytywanie paragonu: '+Math.round(event.progress*100)+'%':'Przygotowywanie OCR…');}
     });
     if(token!==generation||abandoned){await activeWorker.terminate();return null;}
-    worker=activeWorker;return activeWorker.recognize(canvas);
+    worker=activeWorker;
+    if(typeof activeWorker.setParameters==='function')await activeWorker.setParameters({tessedit_pageseg_mode:'6'});
+    return activeWorker.recognize(canvas);
    })();
    const output=await Promise.race([job,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Odczyt trwa zbyt długo. Zrób wyraźniejsze zdjęcie i spróbuj ponownie.')),120000);})]);
    if(token!==generation||!output)return;
    const parsed=parseReceipt(output.data.text);$('receiptText').textContent=output.data.text;$('receiptResult').hidden=false;
    const fill=()=>{
+    if(window.FuelTransactionForm){window.FuelTransactionForm.applyReceipt(parsed);$('receiptApply').hidden=true;return;}
     if(parsed.cost!==null)$('cost').value=parsed.cost.toFixed(2);
     if(parsed.date!==null)$('date').value=parsed.date;
     if(parsed.km!==null)$('km').value=String(parsed.km);
@@ -251,7 +321,7 @@
    };
    const found=parsed.cost!==null||parsed.liters!==null||parsed.date!==null||parsed.km!==null;
    if(found){
-    if(parsed.confidence!=='low'&&Object.keys(before).every(id=>$(id).value===before[id]))fill();
+    if(parsed.confidence!=='low'&&beforeTransaction===window.FuelTransactionForm?.fingerprint()&&Object.keys(before).every(id=>$(id).value===before[id]))fill();
     else{$('receiptApply').hidden=false;$('receiptApply').onclick=fill;}
    }
    const summary=[parsed.confidence==='high'?'Pewność odczytu: wysoka':parsed.confidence==='medium'?'Pewność odczytu: średnia':'Pewność odczytu: niska — użyj przycisku, aby potwierdzić odczyt',parsed.pricePerLiter!==null?'Cena za litr: '+parsed.pricePerLiter.toFixed(2)+' zł/l':'',parsed.receiptTotal!==null?'Suma paragonu: '+parsed.receiptTotal.toFixed(2)+' zł':'',parsed.cost!==null?'Koszt: '+parsed.cost.toFixed(2)+' zł':'Nie rozpoznano jednoznacznie kosztu',parsed.liters!==null?'Paliwo: '+parsed.liters+' l':'Nie rozpoznano jednoznacznie liczby litrów',parsed.date!==null?'Data: '+parsed.date:'Nie rozpoznano daty',parsed.km!==null?'Przebieg: '+parsed.km+' km':'Nie rozpoznano przebiegu'];

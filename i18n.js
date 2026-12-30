@@ -2,6 +2,41 @@
 (() => {
  'use strict';
  const dictionary={
+ "Przyciski formularza nad klawiaturą i osobne przewijanie pól.": "Form actions above the keyboard with independently scrollable fields.",
+ "Łączny koszt (zł)": "Total cost (PLN)",
+ "Paliwo": "Fuel",
+ "Inny wydatek": "Other expense",
+ "Rodzaj wydatku (opcjonalnie)": "Expense type (optional)",
+ "Koszt (zł, opcjonalnie)": "Cost (PLN, optional)",
+ "＋ Dodaj inny wydatek": "＋ Add another expense",
+ "Podaj poprawny przebieg.": "Enter a valid odometer reading.",
+ "Nie odczytano wiarygodnie pozycji Circle K. Sprawdź zdjęcie przed potwierdzeniem.": "Circle K items could not be read reliably. Check the photo before confirming.",
+ "Łączny koszt obliczono z pozycji paragonu. Potwierdź odczyt.": "The total cost was calculated from receipt items. Confirm the reading.",
+ "Suma pozycji Circle K różni się od sumy paragonu. Sprawdź odczyt.": "Circle K item amounts differ from the receipt total. Check the reading.",
+ "Sekcje paliwa i innych wydatków, automatyczna suma oraz OCR Circle K.": "Fuel and other expense sections, automatic totals and Circle K OCR.",
+ "Czytelniejszy układ kwoty, daty i danych paliwa w formularzu.": "Clearer layout for the total, date and fuel fields.",
+ "Wydatek łącznie (zł)": "Total expense (PLN)",
+ "Koszt paliwa (zł)": "Fuel cost (PLN)",
+ "＋ Dodaj pozycję": "＋ Add item",
+ "Nazwa pozycji (opcjonalnie)": "Item name (optional)",
+ "Kwota pozycji (zł, opcjonalnie)": "Item amount (PLN, optional)",
+ "Usuń pozycję": "Remove item",
+ "Bez samochodu": "No car",
+ "Transakcja": "Transaction",
+ "Inny wydatek": "Other expense",
+ "Podaj kwotę z dokładnością do grosza.": "Enter an amount with at most two decimal places.",
+ "Kwota jest zbyt duża.": "The amount is too large.",
+ "Niepoprawny koszt paliwa.": "Invalid fuel cost.",
+ "Niepoprawne pozycje transakcji.": "Invalid transaction items.",
+ "Niepoprawna pozycja transakcji.": "Invalid transaction item.",
+ "Suma pozycji przekracza wydatek łącznie.": "The item amounts exceed the total expense.",
+ "Wydatek łącznie musi być liczbą większą od zera.": "The total expense must be greater than zero.",
+ "Cena za litr musi być dodatnia.": "Price per litre must be positive.",
+ "Jedna transakcja z paliwem, dodatkowymi pozycjami i sumą paragonu.": "One transaction with fuel, extra items and a receipt total.",
+ "Litry i przebieg możesz zostawić puste. Niepełny wpis przerywa obliczanie spalania dla danego odcinka.": "You can leave litres and odometer blank. An incomplete entry interrupts fuel consumption calculation for that interval.",
+ "Liczba litrów (opcjonalnie)": "Litres (optional)",
+ "Przebieg (km, opcjonalnie)": "Odometer (km, optional)",
+ "Litry i przebieg przy tankowaniu są opcjonalne.": "Litres and odometer are optional for refuelling.",
  "Nie odczytano wiarygodnie wiersza paliwa. Sprawdź litry i cenę na zdjęciu przed potwierdzeniem.": "The fuel row could not be read reliably. Check litres and price against the photo before confirming.",
  "Nazwa lub cena paliwa jest nieczytelna. Sprawdź litry i cenę na zdjęciu przed potwierdzeniem.": "The fuel name or price is unreadable. Check litres and price against the photo before confirming.",
  "Uszkodzony wiersz paliwa wymaga potwierdzenia odczytu.": "A damaged fuel row requires confirmation of the reading.",
@@ -399,7 +434,7 @@
  const fragments=Object.entries(dictionary).filter(([s])=>s.length>=12).sort((a,b)=>b[0].length-a[0].length);
  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const fragmentPattern=new RegExp(fragments.map(([s])=>escape(s)).join('|'),'g');
- const prefixes=[['Cena za litr:','Price per litre:'],['Suma paragonu:','Receipt total:'],['Wersja v','Version v'],['Koszt:','Cost:'],['Paliwo:','Fuel:'],['Data:','Date:'],['Przebieg:','Odometer:'],['Odczytywanie paragonu:','Reading receipt:'],['Wybrano samochód:','Selected car:'],['Aktywny samochód:','Active car:'],['Nie zapisano:','Could not save:'],['Nie zaimportowano:','Import failed:'],['Powtórzona nazwa samochodu:','Duplicate car name:'],['Niepoprawna liczba kolumn w rekordzie','Invalid number of columns in record'],['Nieznany typ wiersza:','Unknown row type:'],['Zalogowano:','Signed in:'],['Dołącz:','Join:'],['Ostatnio:','Last synced:'],['Edytuj ','Edit '],['Usuń ','Delete '],['Adres ','Email address ']];
+ const prefixes=[['Pozostało do rozpisania:','Remaining to allocate:'],['Nieprzypisany wydatek:','Unallocated expense:'],['Cena za litr:','Price per litre:'],['Suma paragonu:','Receipt total:'],['Wersja v','Version v'],['Koszt:','Cost:'],['Paliwo:','Fuel:'],['Data:','Date:'],['Przebieg:','Odometer:'],['Odczytywanie paragonu:','Reading receipt:'],['Wybrano samochód:','Selected car:'],['Aktywny samochód:','Active car:'],['Nie zapisano:','Could not save:'],['Nie zaimportowano:','Import failed:'],['Powtórzona nazwa samochodu:','Duplicate car name:'],['Niepoprawna liczba kolumn w rekordzie','Invalid number of columns in record'],['Nieznany typ wiersza:','Unknown row type:'],['Zalogowano:','Signed in:'],['Dołącz:','Join:'],['Ostatnio:','Last synced:'],['Edytuj ','Edit '],['Usuń ','Delete '],['Adres ','Email address ']];
  function t(value){
   if(language!=='en')return value;
   return String(value).replace(/^(\s*)([\s\S]*?)(\s*)$/,(_,before,text,after)=>{

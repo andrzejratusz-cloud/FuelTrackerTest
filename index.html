@@ -19,6 +19,17 @@
 #languageToggle{white-space:nowrap;min-width:40px}.receipt-actions .receipt-pick{font-size:clamp(10px,2.9vw,13px)}
 .brand .eyebrow{letter-spacing:.3px;font-size:10px;white-space:nowrap}.brand{gap:8px}.release-notes:not(.expanded)>li:nth-child(n+4),.about-help:not(.expanded)>li:nth-child(n+4){display:none}.about-more{margin-top:12px}@media(max-width:600px){header{gap:8px}.brand .eyebrow{font-size:8px;letter-spacing:.2px}.brand .logo{width:36px;height:36px;flex-shrink:0}.brand h1{font-size:20px}.header-actions{gap:6px}.header-actions #activeLabel{max-width:86px;padding:9px 8px}#languageToggle{min-width:36px;padding:9px 8px}}@media(max-width:360px){.brand .logo{width:32px;height:32px}.brand{gap:6px}.brand h1{font-size:18px}.header-actions #activeLabel{max-width:72px}}
 #settings>.section-head:first-child,#about>.section-head:first-child{margin-top:0}
+.transaction-item{margin-top:12px;padding:14px}.transaction-item input{margin-bottom:8px}.transaction-item button{margin-top:8px}
+.transaction-heading{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 12px;width:100%;padding:14px;border:2px solid #1769c2;border-radius:16px;background:#edf5ff;margin:14px 0 0}.transaction-heading>div{min-width:0}.transaction-heading label{font-size:13px;margin:0 0 7px;min-height:36px;display:flex;align-items:flex-end}.transaction-heading input{padding:11px 9px;min-height:46px;max-width:100%;width:100%;min-width:0}.transaction-heading #transactionBalance{grid-column:1/-1;margin:8px 0 0}.transaction-heading #transactionBalance:empty{display:none}.expense-full-width{grid-column:1/-1}@media(max-width:380px){.transaction-heading{padding:10px;column-gap:8px}}
+.expense-grid>div>label{min-height:36px;display:flex;align-items:flex-end}.transaction-heading #date{font-size:13px;padding:11px 5px}
+.expense-section{margin-top:20px;padding-top:18px;border-top:1px solid #dfe7f2}.expense-section h3{margin-bottom:4px}.transaction-item{padding:0 0 16px;margin:0 0 16px;border-bottom:1px solid #e0e8f3}.transaction-item:last-child{border-bottom:0}.transaction-heading #date{font-size:16px}.transaction-heading label{min-height:36px}
+
+#entryDialog{position:fixed;inset:auto 0 auto;top:calc(var(--entry-viewport-top,0px) + 8px);margin:0 auto;padding:0;overflow:hidden;height:min(90dvh,calc(var(--entry-viewport-height,100dvh) - 16px));max-height:calc(var(--entry-viewport-height,100dvh) - 16px)}
+#entryForm{display:flex;flex-direction:column;height:100%;min-height:0}
+.entry-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:26px;scroll-padding-block:16px}
+#entryDialog .entry-footer{flex:none;display:flex;gap:10px;justify-content:flex-end;margin:0;padding:12px 26px max(12px,env(safe-area-inset-bottom));border-top:1px solid #dfe7f2;background:#fff;z-index:1}
+#entryDialog .entry-footer button{min-height:44px}
+@media(max-width:380px){#entryDialog{padding:0}.entry-scroll{padding:20px}#entryDialog .entry-footer{padding-inline:20px}}
 </style>
 <script defer src="./analytics-config.js"></script>
 <script defer src="./analytics.js"></script>
@@ -30,13 +41,36 @@
 <header><div class="brand"><div class="logo" aria-hidden="true"><img src="./icons/icon-192.png" alt="" width="44" height="44"></div><div><p class="eyebrow">Twoje auto. Twoja kontrola.</p><h1>Fuel Tracker</h1></div></div><div class="header-actions"><button type="button" class="chip" id="activeLabel">Brak samochodu</button><button type="button" class="secondary" id="languageToggle" aria-label="Switch to English">EN</button></div></header>
 <main><div id="storageWarning" class="notice" hidden></div><section id="home"></section><section id="settings" hidden></section><section id="about" hidden></section></main>
 <nav aria-label="Nawigacja"><button data-tab="home" aria-current="page">◷ Podsumowanie</button><button data-tab="settings">⚙ Ustawienia</button><button data-tab="about">ⓘ About</button></nav>
-<dialog id="entryDialog"><form id="entryForm"><h2 id="entryTitle">Nowy wydatek</h2><section class="receipt-scan" aria-label="Skanowanie paragonu"><div class="actions receipt-actions"><label class="secondary receipt-pick" for="receiptCamera">📷 Zeskanuj paragon</label><label class="secondary receipt-pick" for="receiptFile">🖼 Wybierz zdjęcie</label><button type="button" class="secondary" id="receiptCancel" hidden>Anuluj odczyt</button></div><input class="receipt-input" type="file" id="receiptCamera" accept="image/*" capture="environment"><input class="receipt-input" type="file" id="receiptFile" accept="image/*,.heic,.heif"><p class="help">Zrób wyraźne zdjęcie całego paragonu. OCR uzupełni koszt, litry, datę i przebieg do sprawdzenia. Obsługiwane są także HEIC/HEIF. Zdjęcie jest odczytywane na urządzeniu i nie jest zapisywane w historii ani wysyłane do serwera OCR. Pobranie silnika wymaga internetu.</p><img id="receiptImage" alt="Zdjęcie skanowanego paragonu" hidden><p id="receiptStatus" class="help" role="status" aria-live="polite"></p><button type="button" class="secondary" id="receiptApply" hidden>Uzupełnij pola wynikiem OCR</button><details id="receiptResult" hidden><summary>Pokaż odczytany tekst</summary><pre id="receiptText"></pre></details></section><div class="expense-grid"><div><label for="cost">Koszt (zł)</label><input id="cost" inputmode="decimal" placeholder="0,00" required></div><div id="litersField"><label for="liters">Liczba litrów</label><input id="liters" inputmode="decimal" placeholder="np. 42,5"></div><div id="kmField"><label for="km">Przebieg (km)</label><input id="km" inputmode="decimal" placeholder="np. 125000"></div><div><label for="date">Data</label><input id="date" type="date" required></div><div><label for="kind">Rodzaj wydatku</label><select id="kind"><option value="fuel">Tankowanie</option><option value="expense">Inny wydatek</option></select></div><div><label for="entryCar">Samochód</label><select id="entryCar" required></select></div></div><div id="fuelFields"><div class="unit-price"><label for="unitPrice" style="margin:0">Cena za litr (zł/l)</label><input id="unitPrice" inputmode="decimal" placeholder="0,00" aria-label="Cena za litr (zł/l)"></div><label><input id="full" type="checkbox" checked>Tankowanie do pełna</label><p class="help">Tankowania częściowe sumujemy do następnego pełnego baku.</p></div><div id="expenseFields" hidden><label for="category">Kategoria</label><select id="category"><option>Myjnia</option><option>Parking</option><option>Serwis</option><option>Ubezpieczenie</option><option>Inne</option></select></div><label for="note">Notatka (opcjonalnie)</label><input id="note" maxlength="1000"><p id="entryError" class="error" role="alert"></p><div class="form-actions"><button type="button" class="secondary" data-close="entryDialog">Anuluj</button><button class="primary" type="submit">Zapisz wydatek</button></div></form></dialog>
+<dialog id="entryDialog"><form id="entryForm"><div class="entry-scroll"><h2 id="entryTitle">Nowy wydatek</h2><section class="receipt-scan" aria-label="Skanowanie paragonu"><div class="actions receipt-actions"><label class="secondary receipt-pick" for="receiptCamera">📷 Zeskanuj paragon</label><label class="secondary receipt-pick" for="receiptFile">🖼 Wybierz zdjęcie</label><button type="button" class="secondary" id="receiptCancel" hidden>Anuluj odczyt</button></div><input class="receipt-input" type="file" id="receiptCamera" accept="image/*" capture="environment"><input class="receipt-input" type="file" id="receiptFile" accept="image/*,.heic,.heif"><p class="help">Zrób wyraźne zdjęcie całego paragonu. OCR uzupełni koszt, litry, datę i przebieg do sprawdzenia. Obsługiwane są także HEIC/HEIF. Zdjęcie jest odczytywane na urządzeniu i nie jest zapisywane w historii ani wysyłane do serwera OCR. Pobranie silnika wymaga internetu.</p><img id="receiptImage" alt="Zdjęcie skanowanego paragonu" hidden><p id="receiptStatus" class="help" role="status" aria-live="polite"></p><button type="button" class="secondary" id="receiptApply" hidden>Uzupełnij pola wynikiem OCR</button><details id="receiptResult" hidden><summary>Pokaż odczytany tekst</summary><pre id="receiptText"></pre></details></section><section class="transaction-heading">
+ <div><label for="transactionTotal">Łączny koszt (zł)</label><input id="transactionTotal" inputmode="decimal" placeholder="0,00"></div>
+ <div id="kmField"><label for="km">Przebieg (km, opcjonalnie)</label><input id="km" inputmode="decimal" placeholder="np. 125000"></div>
+ <div class="expense-full-width"><label for="date">Data</label><input id="date" type="date"></div>
+ <p class="help" id="transactionBalance" role="status"></p>
+</section>
+<section class="expense-section" id="fuelFields">
+ <h3>Paliwo</h3>
+ <div class="expense-grid">
+  <div id="litersField"><label for="liters">Liczba litrów (opcjonalnie)</label><input id="liters" inputmode="decimal" placeholder="np. 42,5"></div>
+  <div><label for="unitPrice">Cena za litr (zł/l)</label><input id="unitPrice" inputmode="decimal" placeholder="0,00" aria-label="Cena za litr (zł/l)"></div>
+ </div>
+ <input id="cost" type="hidden">
+ <p class="help" id="fuelCostSummary" role="status"></p>
+ <label><input id="full" type="checkbox" checked>Tankowanie do pełna</label>
+</section>
+<section class="expense-section">
+ <div id="transactionItems"></div>
+ <button type="button" class="secondary" id="addTransactionItem">＋ Dodaj inny wydatek</button>
+</section>
+<div class="expense-grid">
+ <div class="expense-full-width"><label for="entryCar">Samochód</label><select id="entryCar"></select></div>
+ <div hidden><select id="kind"><option value="fuel">Tankowanie</option><option value="expense">Inny wydatek</option></select></div>
+</div><div id="expenseFields" hidden><label for="category">Kategoria</label><select id="category"><option>Myjnia</option><option>Parking</option><option>Serwis</option><option>Ubezpieczenie</option><option>Inne</option></select></div><label for="note">Notatka (opcjonalnie)</label><input id="note" maxlength="1000"><p id="entryError" class="error" role="alert"></p></div><div class="form-actions entry-footer"><button type="button" class="secondary" data-close="entryDialog">Anuluj</button><button class="primary" type="submit">Zapisz wydatek</button></div></form></dialog>
 <dialog id="confirmDialog"><h2 id="confirmTitle"></h2><p id="confirmText" class="help"></p><div class="form-actions"><button class="secondary" data-close="confirmDialog">Anuluj</button><button id="confirmYes" class="danger">Potwierdź</button></div></dialog>
 <dialog id="carDialog"><form id="carForm"><h2 id="carTitle">Dodaj samochód</h2><label for="carName">Nazwa samochodu</label><input id="carName" maxlength="80" required><label for="carTheme">Wersja kolorystyczna samochodu</label><select id="carTheme"></select><div class="form-actions"><button type="button" class="secondary" data-close="carDialog">Anuluj</button><button class="primary">Zapisz</button></div></form></dialog>
 <dialog id="cardDialog"><div class="actions" style="justify-content:flex-end"><button class="secondary" data-close="cardDialog">Zamknij</button></div><img id="cardLarge" alt="Kod karty lojalnościowej"></dialog><div id="toast" class="toast" role="status" hidden></div>
 <script>
 'use strict';
-const APP_VERSION='42';
+const APP_VERSION='47';
 let releaseExpanded=false,helpExpanded=false;
 // Keep this data key independent of app releases.
 let KEY='fuel-tracker-v1';
@@ -60,6 +94,68 @@ function budgetFor(month,data=db){const key=Object.keys(data.budgets||{}).filter
 function setBudget(data,month,value){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month<monthOf(today()))throw Error('Wybierz bieżący lub przyszły miesiąc.');data.budgets[month]=value;}
 const fresh=()=>({version:1,cars:[],entries:[],active:null,budget:984,budgets:{},theme:"blue",card:null});
 let db=fresh(), writable=true, editing=null, editingCar=null, confirmAction=null, selectedMonth=monthOf(today()), tab='home', toastTimer;
+function cents(value){return Math.round(value*100);}
+function moneyInput(value){
+ const text=String(value).trim().replace(/\s/g,'').replace(',','.');
+ if(text==='')return null;
+ if(!/^\d+(?:\.\d{1,2})?$/.test(text))throw Error('Podaj kwotę z dokładnością do grosza.');
+ const valueNumber=Number(text);
+ if(!Number.isSafeInteger(cents(valueNumber)))throw Error('Kwota jest zbyt duża.');
+ return valueNumber;
+}
+function fuelAmount(entry){return entry.partsVersion===1?(entry.fuelCost??0):(entry.kind==='fuel'?entry.cost:0);}
+function itemCents(items){return items.reduce((sum,item)=>sum+cents(item.amount??0),0);}
+function unassignedCents(entry){return cents(entry.cost)-cents(fuelAmount(entry))-itemCents(entry.items||[]);}
+function validateTransaction(entry){
+ if(entry.fuelCost!==null&&(!Number.isFinite(entry.fuelCost)||entry.fuelCost<0||Math.abs(cents(entry.fuelCost)-entry.fuelCost*100)>0.00001))throw Error('Niepoprawny koszt paliwa.');
+ if(!Array.isArray(entry.items)||entry.items.length>100)throw Error('Niepoprawne pozycje transakcji.');
+ for(const item of entry.items){
+  if(!item||typeof item.name!=='string'||item.name.length>80||!(item.amount===null||(Number.isFinite(item.amount)&&item.amount>=0&&Number.isSafeInteger(cents(item.amount))&&Math.abs(cents(item.amount)-item.amount*100)<0.00001)))throw Error('Niepoprawna pozycja transakcji.');
+ }
+ if(cents(entry.cost)!==entry.cost*100&&Math.abs(cents(entry.cost)-entry.cost*100)>0.00001)throw Error('Podaj kwotę z dokładnością do grosza.');
+ if(unassignedCents(entry)<0)throw Error('Suma pozycji przekracza wydatek łącznie.');
+}
+let transactionItems=[],totalManual=false,draftEntryId=null;
+function renderTransactionItems(){
+ $('transactionItems').innerHTML=transactionItems.map((item,index)=>'<div class="transaction-item"><h3>Inny wydatek</h3><div class="expense-grid"><div><label for="itemName'+index+'">Rodzaj wydatku (opcjonalnie)</label><input id="itemName'+index+'" data-item-name="'+index+'" maxlength="80" value="'+esc(item.name)+'"></div><div><label for="itemAmount'+index+'">Koszt (zł, opcjonalnie)</label><input id="itemAmount'+index+'" data-item-amount="'+index+'" inputmode="decimal" value="'+esc(item.amount??'')+'"></div></div><button type="button" class="danger" data-item-remove="'+index+'">Usuń pozycję</button></div>').join('');
+ $('transactionItems').querySelectorAll('[data-item-name]').forEach(input=>input.oninput=()=>{transactionItems[Number(input.dataset.itemName)].name=input.value;});
+ $('transactionItems').querySelectorAll('[data-item-amount]').forEach(input=>input.oninput=()=>{transactionItems[Number(input.dataset.itemAmount)].amount=input.value;updateTransactionTotal();});
+ $('transactionItems').querySelectorAll('[data-item-remove]').forEach(button=>button.onclick=()=>{transactionItems.splice(Number(button.dataset.itemRemove),1);if(!transactionItems.length)transactionItems.push({name:'',amount:''});renderTransactionItems();updateTransactionTotal();});
+ window.i18n?.apply();
+}
+function readTransactionItems(){return transactionItems.map(item=>({name:item.name.trim(),amount:moneyInput(item.amount??'')})).filter(item=>item.name||item.amount!==null);}
+function updateTransactionTotal(){
+ try{
+  const fuelCost=moneyInput($('cost').value);
+  $('fuelCostSummary').textContent=fuelCost===null?'':'Koszt paliwa: '+money(fuelCost);
+  const sum=cents(fuelCost??0)+itemCents(readTransactionItems());
+  if(!totalManual||$('transactionTotal').value.trim()===''){$('transactionTotal').value=sum>0?(sum/100).toFixed(2):'';totalManual=false;}
+  const total=moneyInput($('transactionTotal').value);
+  const remaining=total===null?0:cents(total)-sum;
+  $('transactionBalance').textContent=remaining>0?'Pozostało do rozpisania: '+money(remaining/100):remaining<0?'Suma pozycji przekracza wydatek łącznie.':'';
+ }catch(error){$('transactionBalance').textContent=error.message;}
+}
+$('addTransactionItem').onclick=()=>{transactionItems.push({name:'',amount:''});renderTransactionItems();};
+$('transactionTotal').addEventListener('input',()=>{totalManual=$('transactionTotal').value.trim()!=='';updateTransactionTotal();});
+window.FuelTransactionForm=Object.freeze({
+ fingerprint:()=>JSON.stringify({full:$('full').checked,total:$('transactionTotal').value,items:transactionItems,price:$('unitPrice').value,car:$('entryCar').value,note:$('note').value}),
+ applyReceipt(parsed){
+  transactionItems=(parsed.items||[]).map(item=>({name:item.name,amount:item.amount}));
+  if(!transactionItems.length)transactionItems.push({name:'',amount:''});
+  $('cost').value=Number.isFinite(parsed.fuelTotal)?parsed.fuelTotal.toFixed(2):'';
+  $('liters').value=Number.isFinite(parsed.liters)?String(parsed.liters):'';
+  $('unitPrice').value=Number.isFinite(parsed.pricePerLiter)?String(parsed.pricePerLiter):'';
+  if(!Number.isFinite(parsed.pricePerLiter))updateUnitPrice();
+  if(parsed.date!=null)$('date').value=parsed.date;
+  if(parsed.km!=null)$('km').value=String(parsed.km);
+  renderTransactionItems();
+  const total=parsed.receiptTotal??parsed.cost;
+  totalManual=total!==null;
+  $('transactionTotal').value=total===null?'':total.toFixed(2);
+  updateTransactionTotal();
+ }
+});
+
 function validate(v){
  if(!v||v.version!==1||!Array.isArray(v.cars)||!Array.isArray(v.entries)||!Number.isFinite(v.budget)||v.budget<0)throw Error('Nieobsługiwana lub niepoprawna kopia.');
  if(v.cars.some(c=>!c||typeof c.id!=='string'||typeof c.name!=='string'||!c.name.trim()||c.name.length>80))throw Error('Niepoprawne dane samochodu.');
@@ -70,11 +166,12 @@ function validate(v){
  if(!(v.card===null||(typeof v.card==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v.card))))throw Error('Niepoprawny obraz karty.');
  const eids=new Set();
  for(const e of v.entries){
-  if(!e||typeof e.id!=='string'||eids.has(e.id)||!ids.has(e.carID)||!['fuel','expense'].includes(e.kind)||!Number.isFinite(e.cost)||e.cost<=0||typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||!validDate(e.date)||typeof e.note!=='string'||e.note.length>1000||typeof e.category!=='string'||e.category.length>80)throw Error('Niepoprawny wpis w kopii.');
+  if(!e||typeof e.id!=='string'||eids.has(e.id)||!(ids.has(e.carID)||(e.partsVersion===1&&e.carID===null))||!['fuel','expense'].includes(e.kind)||!Number.isFinite(e.cost)||e.cost<=0||typeof e.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(e.date)||!validDate(e.date)||typeof e.note!=='string'||e.note.length>1000||typeof e.category!=='string'||e.category.length>80)throw Error('Niepoprawny wpis w kopii.');
+  if(e.partsVersion===1){validateTransaction(e);if(e.km!==null&&(!Number.isFinite(e.km)||e.km<0))throw Error('Podaj poprawny przebieg.');}
   eids.add(e.id);
-  if(e.kind==='fuel'&&(!Number.isFinite(e.km)||e.km<0||!Number.isFinite(e.liters)||e.liters<=0||typeof e.full!=='boolean'))throw Error('Niepoprawne dane tankowania.');
+  if(e.kind==='fuel'&&((e.km!==null&&(!Number.isFinite(e.km)||e.km<0))||(e.liters!==null&&(!Number.isFinite(e.liters)||e.liters<=0))||typeof e.full!=='boolean'))throw Error('Niepoprawne dane tankowania.');
  }
- for(const car of v.cars){const fuel=v.entries.filter(e=>e.carID===car.id&&e.kind==='fuel').sort((a,b)=>a.km-b.km);for(let i=1;i<fuel.length;i++)if(fuel[i].km<=fuel[i-1].km||fuel[i].date<fuel[i-1].date)throw Error('Przebiegi tankowań muszą rosnąć zgodnie z datami.');}
+ for(const car of v.cars){const fuel=v.entries.filter(e=>e.carID===car.id&&e.kind==='fuel'&&e.km!==null).sort((a,b)=>a.km-b.km);for(let i=1;i<fuel.length;i++)if(fuel[i].km<=fuel[i-1].km||fuel[i].date<fuel[i-1].date)throw Error('Przebiegi tankowań muszą rosnąć zgodnie z datami.');}
  return v;
 }
 function validDate(s){const d=new Date(s+'T12:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s;}
@@ -95,11 +192,37 @@ function save(next,restore=false,preserveBackup=false,fromRemote=false){
 }
 const copy=()=>JSON.parse(JSON.stringify(db));
 function toast(text){clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,6500);}
-function intervals(entries){let anchor=null,liters=0,result=[];for(const e of entries.filter(e=>e.kind==='fuel').sort((a,b)=>a.km-b.km)){if(anchor!==null){liters+=e.liters;if(e.full){if(e.km>anchor)result.push({km:e.km-anchor,liters,rate:liters/(e.km-anchor)*100});anchor=e.km;liters=0;}}else if(e.full)anchor=e.km;}return result;}
+function intervals(entries){
+ let anchor=null,liters=0;
+ const result=[];
+ const fuel=entries.filter(entry=>entry.kind==='fuel').slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.km??Infinity)-(b.km??Infinity));
+ for(const entry of fuel){
+  if(entry.km===null||entry.liters===null){
+   anchor=null;
+   liters=0;
+   continue;
+  }
+  if(anchor!==null){
+   liters+=entry.liters;
+   if(entry.full){
+    if(entry.km>anchor)result.push({km:entry.km-anchor,liters,rate:liters/(entry.km-anchor)*100});
+    anchor=entry.km;
+    liters=0;
+   }
+  }else if(entry.full)anchor=entry.km;
+ }
+ return result;
+}
 function carMonthlyStats(entries,month){
- const fuel=entries.filter(e=>e.kind==='fuel').sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
- const current=fuel.filter(e=>monthOf(e.date)===month),previous=fuel.filter(e=>monthOf(e.date)<month).at(-1);
- return {odometer:fuel.at(-1)?.km??null,distance:current.length?current.at(-1).km-(previous?.km??current[0].km):0,liters:current.reduce((sum,e)=>sum+e.liters,0)};
+ const fuel=entries.filter(entry=>entry.kind==='fuel').slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.km??Infinity)-(b.km??Infinity));
+ const readings=entries.filter(entry=>Number.isFinite(entry.km)).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km);
+ const current=readings.filter(entry=>monthOf(entry.date)===month);
+ const previous=readings.filter(entry=>monthOf(entry.date)<month).at(-1);
+ return {
+  odometer:readings.at(-1)?.km??null,
+  distance:current.length?current.at(-1).km-(previous?.km??current[0].km):0,
+  liters:fuel.filter(entry=>monthOf(entry.date)===month).reduce((sum,entry)=>sum+(entry.liters??0),0)
+ };
 }
 function activeEntries(){return db.entries.filter(e=>e.carID===db.active);}
 function budgetColor(spent,budget){const ratio=budget>0?Math.max(0,Math.min(1,spent/budget)):spent>0?1:0;const green=[69,214,139],orange=[255,166,51],red=[255,85,85];const a=ratio<=0.5?green:orange,b=ratio<=0.5?orange:red,t=ratio<=0.5?ratio*2:(ratio-0.5)*2;return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;}
@@ -127,8 +250,8 @@ function render(){
 }
 function renderHome(){
  const budget=budgetFor(selectedMonth);
- const monthly=db.entries.filter(e=>monthOf(e.date)===selectedMonth),spent=monthly.reduce((s,e)=>s+e.cost,0),left=budget-spent;
- const fuel=monthly.filter(e=>e.kind==='fuel').reduce((s,e)=>s+e.cost,0),entries=activeEntries(),list=intervals(entries),carMonth=carMonthlyStats(entries,selectedMonth);
+ const monthly=db.entries.filter(e=>monthOf(e.date)===selectedMonth),spent=monthly.reduce((s,e)=>s+cents(e.cost),0)/100,left=budget-spent;
+ const fuel=monthly.reduce((s,e)=>s+cents(fuelAmount(e)),0)/100,entries=activeEntries(),list=intervals(entries),carMonth=carMonthlyStats(entries,selectedMonth);
  const totalKm=list.reduce((s,i)=>s+i.km,0),totalL=list.reduce((s,i)=>s+i.liters,0);
  const monthName=new Date(selectedMonth+'-15T12:00:00').toLocaleDateString((window.i18n?.locale()||'pl-PL'),{month:'long',year:'numeric'});
  $('home').innerHTML=`${db.card?`<div class="panel card-top"><button id="showCard" aria-label="Powiększ kartę lojalnościową"><img src="${db.card}" alt="Karta lojalnościowa"><p class="help" style="margin:6px 0 0">KARTA LOJALNOŚCIOWA · DOTKNIJ, ABY POWIĘKSZYĆ</p></button></div>`:`<div class="card-placeholder"><span aria-hidden="true">▥</span> Twoja karta zawsze pod ręką<br><button class="secondary" id="addCardShortcut" style="margin-top:10px">Dodaj obraz karty</button></div>`}
@@ -139,14 +262,21 @@ function renderHome(){
  <div class="section-head"><div><p class="eyebrow">Statystyki samochodu</p><h2 data-user-text style="margin:5px 0">${esc(db.cars.find(c=>c.id===db.active)?.name||(window.i18n?.t('Twój pierwszy samochód')||'Twój pierwszy samochód'))}</h2></div></div>
  <div class="stats">${stat('Przebieg',carMonth.odometer===null?'—':num(carMonth.odometer,0)+' <small>km</small>')}${stat('Ostatnie spalanie',list.length?num(list.at(-1).rate)+' <small>l/100 km</small>':'—')}${stat('Średnie spalanie',list.length?num(totalL/totalKm*100)+' <small>l/100 km</small>':'—')}${stat('Przejechany dystans w tym miesiącu',num(carMonth.distance,0)+' <small>km</small>')}${stat('Zatankowane paliwo w tym miesiącu',num(carMonth.liters)+' <small>litrów</small>')}</div>
  <section id="history" aria-label="Historia wydatków"></section>`;
- $('prevMonth').onclick=()=>shiftMonth(-1);$('nextMonth').onclick=()=>shiftMonth(1);$('homeAdd').onclick=()=>db.cars.length?openEntry():openCar();
+ $('prevMonth').onclick=()=>shiftMonth(-1);$('nextMonth').onclick=()=>shiftMonth(1);$('homeAdd').onclick=()=>openEntry();
  renderHistory();
  if(db.card)$('showCard').onclick=()=>{$('cardLarge').src=db.card;$('cardDialog').showModal();};else $('addCardShortcut').onclick=()=>switchTab('settings');
 }
 function shiftMonth(n){const d=new Date(selectedMonth+'-15T12:00:00');d.setMonth(d.getMonth()+n);selectedMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;renderHome();}
+function transactionDetails(entry){
+ const parts=[];
+ if(entry.kind==='fuel')parts.push('Paliwo: '+money(fuelAmount(entry)));
+ for(const item of entry.items)parts.push(esc(item.name||'Inny wydatek')+': '+(item.amount===null?'—':money(item.amount)));
+ if(unassignedCents(entry)>0)parts.push('Nieprzypisany wydatek: '+money(unassignedCents(entry)/100));
+ return '<small>'+parts.join('<br>')+'</small>';
+}
 function renderHistory(){
- const entries=activeEntries().reverse().sort((a,b)=>b.date.localeCompare(a.date));
- $('history').innerHTML=`<div class="section-head"><div><p data-user-text class="eyebrow">${esc(db.cars.find(c=>c.id===db.active)?.name||'Brak samochodu')}</p><h2 style="margin:4px 0">Historia wydatków</h2></div></div><div class="panel">${entries.length?entries.map(e=>`<article class="entry"><div class="badge" aria-hidden="true">${e.kind==='fuel'?'▥':'◈'}</div><div class="details"><strong>${esc(e.kind==='fuel'?'Tankowanie':e.category)}</strong><small>${new Date(e.date+'T12:00:00').toLocaleDateString((window.i18n?.locale()||'pl-PL'))}${e.kind==='fuel'?` · ${num(e.liters)} l · ${num(e.km,0)} km<br>${e.full?'Do pełna':'Tankowanie częściowe'}`:''}</small>${e.note?`<small data-user-text>${esc(e.note)}</small>`:''}</div><div class="cost">${money(e.cost)}</div><div class="actions"><button class="secondary" data-edit="${esc(e.id)}">Edytuj</button><button class="danger" data-delete="${esc(e.id)}">Usuń</button></div></article>`).join(''):'<div class="empty">Jeszcze bez wpisów.<br>Dodaj tankowanie lub inny wydatek.</div>'}</div>`;
+ const entries=db.entries.filter(entry=>entry.carID===db.active||entry.carID===null).reverse().sort((a,b)=>b.date.localeCompare(a.date));
+ $('history').innerHTML=`<div class="section-head"><div><p data-user-text class="eyebrow">${esc(db.cars.find(c=>c.id===db.active)?.name||'Brak samochodu')}</p><h2 style="margin:4px 0">Historia wydatków</h2></div></div><div class="panel">${entries.length?entries.map(e=>`<article class="entry"><div class="badge" aria-hidden="true">${e.kind==='fuel'?'▥':'◈'}</div><div class="details"><strong>${esc(e.partsVersion===1?'Transakcja':e.kind==='fuel'?'Tankowanie':e.category)}</strong><small>${new Date(e.date+'T12:00:00').toLocaleDateString((window.i18n?.locale()||'pl-PL'))}${e.kind==='fuel'?` · ${e.liters===null?'—':num(e.liters)} l · ${e.km===null?'—':num(e.km,0)} km<br>${e.full?'Do pełna':'Tankowanie częściowe'}`:''}</small>${e.partsVersion===1?transactionDetails(e):''}${e.note?`<small data-user-text>${esc(e.note)}</small>`:''}</div><div class="cost">${money(e.cost)}</div><div class="actions"><button class="secondary" data-edit="${esc(e.id)}">Edytuj</button><button class="danger" data-delete="${esc(e.id)}">Usuń</button></div></article>`).join(''):'<div class="empty">Jeszcze bez wpisów.<br>Dodaj tankowanie lub inny wydatek.</div>'}</div>`;
  $('history').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEntry(b.dataset.edit));
  $('history').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>confirm('Usunąć wpis?','Budżet i statystyki zostaną przeliczone. Tej operacji nie można cofnąć.',()=>{const next=copy();next.entries=next.entries.filter(e=>e.id!==b.dataset.delete);if(save(next))toast('Usunięto wpis.');}));
 }
@@ -178,7 +308,7 @@ function renderSettings(){
 }
 function renderAbout(){
  $('about').innerHTML=`<div class="section-head"><div><h2 style="margin:4px 0">About</h2></div><div class="section-tools"><span class="chip">Wersja v${APP_VERSION}</span><button type="button" class="secondary" data-check-update>↻ Sprawdź aktualizacje</button></div></div><p class="help" data-update-status role="status" aria-live="polite"></p>
- <div class="panel"><h3>Release notes</h3><ul id="releaseList" class="release-notes ${releaseExpanded?'expanded':''}"><li><strong>v42</strong> — Uszkodzony wiersz paliwa wymaga potwierdzenia odczytu.</li><li><strong>v41</strong> — Dokładniejszy odczyt pozycji paliwa, cena za litr do edycji i domyślny limit 984 zł.</li><li><strong>v40</strong> — Na iPhonie przycisk skrótu pokazuje instrukcję dodania aplikacji w Safari.</li><li><strong>v39</strong> — Dodano przycisk tworzenia skrótu w Ustawieniach.</li><li><strong>v38</strong> — Historia tego samego dnia pokazuje najpierw ostatnio dodany wpis. Edycja zachowuje kolejność.</li><li><strong>v37</strong> — Uzupełnione release notes i numer wersji oraz krótsze nagłówki Ustawień i About.</li><li><strong>v36</strong> — Prosta instrukcja współdzielenia w czterech krokach i usunięte oznaczenie eksperymentalne.</li><li><strong>v35</strong> — Włączone współdzielenie garażu i konfiguracja połączenia z Supabase.</li><li><strong>v34</strong> — Krótszy nagłówek i zwijane informacje w About.</li><li><strong>v33</strong> — Kompaktowy przełącznik języka EN / PL.</li><li><strong>v32</strong> — Wersja angielska i przełącznik PL / EN obok wyboru auta.</li><li><strong>v31</strong> — Przyciski aparatu i wyboru zdjęcia obok siebie na telefonie.</li><li><strong>v30</strong> — Dokładniejszy odczyt tabeli paragonu i obliczanie brakujących wartości.</li><li><strong>v29</strong> — Nowszy dekoder HEIC i lepsza obsługa błędów konwersji.</li><li><strong>v28</strong> — OCR sumy, ilości, daty i przebiegu oraz konwersja HEIC.</li><li><strong>v27</strong> — Zdjęcie paragonu i lokalny OCR kosztu oraz litrów.</li><li><strong>v26</strong> — Poprawka przekazywania zdarzeń do Google Analytics.</li><li><strong>v25</strong> — Opcjonalne współdzielenie garażu przez Supabase (wymaga konfiguracji).</li><li><strong>v24</strong> — Poprawka przywracania lokalnej kopii bezpieczeństwa.</li><li><strong>v23</strong> — Sprawdzanie aktualizacji w Ustawieniach i About.</li><li><strong>v22</strong> — Instrukcja dodawania skrótu na ekran główny telefonu.</li><li><strong>v21</strong> — Aktualizacje obok wyboru auta i poprawka szerokości pola miesiąca.</li><li><strong>v20</strong> — Przycisk sprawdzania i instalowania aktualizacji bez czyszczenia danych.</li><li><strong>v19</strong> — Lokalna kopia bezpieczeństwa i ochrona zapisu przy aktualizacjach.</li><li><strong>v18</strong> — About, kontakt i opis działania.</li><li><strong>v17</strong> — Szybkie przełączanie aut i ikona dystrybutora.</li><li><strong>v16</strong> — Przebieg oraz miesięczny dystans i litry.</li><li><strong>v15</strong> — Integracja Google Analytics z wyborem zgody.</li><li><strong>v10–v11</strong> — Nowy układ formularza i limit netto/brutto.</li></ul><button type="button" class="secondary about-more" id="releaseMore" aria-controls="releaseList" aria-expanded="${releaseExpanded}">${releaseExpanded?'Mniej':'Więcej'}</button></div>
+ <div class="panel"><h3>Release notes</h3><ul id="releaseList" class="release-notes ${releaseExpanded?'expanded':''}"><li><strong>v47</strong> — Przyciski formularza nad klawiaturą i osobne przewijanie pól.</li><li><strong>v46</strong> — Sekcje paliwa i innych wydatków, automatyczna suma oraz OCR Circle K.</li><li><strong>v45</strong> — Czytelniejszy układ kwoty, daty i danych paliwa w formularzu.</li><li><strong>v44</strong> — Jedna transakcja z paliwem, dodatkowymi pozycjami i sumą paragonu.</li><li><strong>v43</strong> — Litry i przebieg przy tankowaniu są opcjonalne.</li><li><strong>v42</strong> — Uszkodzony wiersz paliwa wymaga potwierdzenia odczytu.</li><li><strong>v41</strong> — Dokładniejszy odczyt pozycji paliwa, cena za litr do edycji i domyślny limit 984 zł.</li><li><strong>v40</strong> — Na iPhonie przycisk skrótu pokazuje instrukcję dodania aplikacji w Safari.</li><li><strong>v39</strong> — Dodano przycisk tworzenia skrótu w Ustawieniach.</li><li><strong>v38</strong> — Historia tego samego dnia pokazuje najpierw ostatnio dodany wpis. Edycja zachowuje kolejność.</li><li><strong>v37</strong> — Uzupełnione release notes i numer wersji oraz krótsze nagłówki Ustawień i About.</li><li><strong>v36</strong> — Prosta instrukcja współdzielenia w czterech krokach i usunięte oznaczenie eksperymentalne.</li><li><strong>v35</strong> — Włączone współdzielenie garażu i konfiguracja połączenia z Supabase.</li><li><strong>v34</strong> — Krótszy nagłówek i zwijane informacje w About.</li><li><strong>v33</strong> — Kompaktowy przełącznik języka EN / PL.</li><li><strong>v32</strong> — Wersja angielska i przełącznik PL / EN obok wyboru auta.</li><li><strong>v31</strong> — Przyciski aparatu i wyboru zdjęcia obok siebie na telefonie.</li><li><strong>v30</strong> — Dokładniejszy odczyt tabeli paragonu i obliczanie brakujących wartości.</li><li><strong>v29</strong> — Nowszy dekoder HEIC i lepsza obsługa błędów konwersji.</li><li><strong>v28</strong> — OCR sumy, ilości, daty i przebiegu oraz konwersja HEIC.</li><li><strong>v27</strong> — Zdjęcie paragonu i lokalny OCR kosztu oraz litrów.</li><li><strong>v26</strong> — Poprawka przekazywania zdarzeń do Google Analytics.</li><li><strong>v25</strong> — Opcjonalne współdzielenie garażu przez Supabase (wymaga konfiguracji).</li><li><strong>v24</strong> — Poprawka przywracania lokalnej kopii bezpieczeństwa.</li><li><strong>v23</strong> — Sprawdzanie aktualizacji w Ustawieniach i About.</li><li><strong>v22</strong> — Instrukcja dodawania skrótu na ekran główny telefonu.</li><li><strong>v21</strong> — Aktualizacje obok wyboru auta i poprawka szerokości pola miesiąca.</li><li><strong>v20</strong> — Przycisk sprawdzania i instalowania aktualizacji bez czyszczenia danych.</li><li><strong>v19</strong> — Lokalna kopia bezpieczeństwa i ochrona zapisu przy aktualizacjach.</li><li><strong>v18</strong> — About, kontakt i opis działania.</li><li><strong>v17</strong> — Szybkie przełączanie aut i ikona dystrybutora.</li><li><strong>v16</strong> — Przebieg oraz miesięczny dystans i litry.</li><li><strong>v15</strong> — Integracja Google Analytics z wyborem zgody.</li><li><strong>v10–v11</strong> — Nowy układ formularza i limit netto/brutto.</li></ul><button type="button" class="secondary about-more" id="releaseMore" aria-controls="releaseList" aria-expanded="${releaseExpanded}">${releaseExpanded?'Mniej':'Więcej'}</button></div>
  <div class="panel"><h3>Napisz do nas</h3><p class="help">Masz uwagi lub pomysł na ulepszenie? Napisz do nas — przyjrzymy się zgłoszeniu i wykorzystamy je przy kolejnych zmianach.</p><a class="primary contact-link" href="mailto:fueltrackercompany@gmail.com?subject=${encodeURIComponent('Fuel Tracker v'+APP_VERSION+' — '+(window.i18n?.language()==='en'?'feedback':'uwagi'))}">Napisz do nas</a><p class="help"><a href="mailto:fueltrackercompany@gmail.com">fueltrackercompany@gmail.com</a></p><p class="help">Przycisk otworzy Twoją aplikację pocztową. Wiadomość wyślesz samodzielnie.</p></div>
  <div class="panel"><h3>Jak działa aplikacja?</h3><ul id="helpList" class="about-help ${helpExpanded?'expanded':''}"><li><strong>Skrót na pulpit Twojego telefonu:</strong> żeby ułatwić korzystanie z aplikacji, dodaj skrót na ekran główny. Otwórz aplikację w przeglądarce, wybierz Share / Udostępnij, a następnie „Dodaj do ekranu głównego”. Na Androidzie opcja może być dostępna w menu przeglądarki jako „Dodaj do ekranu głównego” lub „Zainstaluj aplikację”. Na iPhonie dane aplikacji uruchamianej z ikony i dane w Safari są oddzielne — korzystaj stale z jednego sposobu uruchamiania lub przenieś dane przez eksport/import.</li><li><strong>Samochody:</strong> dodaj auto w ustawieniach. Kliknij jego nazwę u góry, aby przejść do kolejnego auta. Historia, statystyki i kolor dotyczą aktywnego samochodu.</li><li><strong>Skan paragonu:</strong> w formularzu wybierz „Zeskanuj paragon”, zrób zdjęcie albo wybierz je z galerii. OCR działa na urządzeniu i proponuje koszt, litry, datę oraz przebieg. Sprawdź wynik przed zapisem. Przy pierwszym użyciu potrzebny jest internet do pobrania silnika OCR; tankowanie do pełna zaznacz samodzielnie.</li><li><strong>Wydatki:</strong> wybierz „Dodaj wydatek”, uzupełnij tankowanie lub inny koszt. W historii możesz edytować i usuwać wpisy.</li><li><strong>Budżet:</strong> jest wspólny dla wszystkich aut. Wpisz netto lub brutto (brutto = netto × 1,23) i miesiąc rozpoczęcia. Zmiana nie modyfikuje wcześniejszych miesięcy.</li><li><strong>Wyliczenia:</strong> Spalanie liczymy pomiędzy tankowaniami do pełna, sumując tankowania częściowe. Średnia jest ważona dystansem. Przebieg to ostatni zapisany stan licznika w całej historii auta. Litry i dystans dotyczą wybranego miesiąca. Dystans szacujemy od ostatniego tankowania przed tym miesiącem do ostatniego w nim; jeśli brak wcześniejszego odczytu, od pierwszego tankowania w miesiącu. Bez tankowań w miesiącu pokazujemy 0 km. Inne wydatki zmieniają wyłącznie budżet.</li><li><strong>Karta i offline:</strong> dodaj zdjęcie karty w ustawieniach. Po przygotowaniu wersji offline możesz korzystać z aplikacji bez internetu.</li><li><strong>Dane i kopie:</strong> dane są zapisane w tej przeglądarce na tym urządzeniu. Opcjonalny moduł współdzielenia synchronizuje dane dopiero po konfiguracji, zalogowaniu i połączeniu garażu. Eksportuj regularnie CSV; możesz go edytować i ponownie importować bez ID. Import zastępuje wszystkie dane po potwierdzeniu. Starsze kopie JSON też są obsługiwane.</li><li><strong>Prywatność:</strong> dane mogą zniknąć po wyczyszczeniu pamięci witryny. Statystyki Google Analytics działają online wyłącznie po zgodzie; wybór zmienisz w ustawieniach. Nie dołączamy do zdarzeń treści wydatków.</li></ul><button type="button" class="secondary about-more" id="helpMore" aria-controls="helpList" aria-expanded="${helpExpanded}">${helpExpanded?'Mniej':'Więcej'}</button></div>`;
  for(const [buttonId,listId,isRelease] of [['releaseMore','releaseList',true],['helpMore','helpList',false]]){
@@ -187,25 +317,83 @@ function renderAbout(){
 
 }
 function switchTab(name){tab=name;for(const name of ['home','settings','about'])$(name).hidden=name!==tab;document.querySelectorAll('[data-tab]').forEach(b=>{if(b.dataset.tab===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});window.scrollTo(0,0);}
+
+// iOS changes the visual viewport when its keyboard opens.
+function updateEntryViewport(){
+ const viewport=window.visualViewport;
+ if(!viewport)return;
+ const dialog=document.getElementById('entryDialog');
+ dialog.style.setProperty('--entry-viewport-height',viewport.height+'px');
+ dialog.style.setProperty('--entry-viewport-top',viewport.offsetTop+'px');
+ if(dialog.open&&dialog.contains(document.activeElement)&&window.requestAnimationFrame){
+  window.requestAnimationFrame(()=>document.activeElement?.scrollIntoView?.({block:'nearest'}));
+ }
+}
+window.visualViewport?.addEventListener('resize',updateEntryViewport);
+window.visualViewport?.addEventListener('scroll',updateEntryViewport);
+window.addEventListener('orientationchange',updateEntryViewport);
+updateEntryViewport();
+
 function openEntry(id=null){
- window.receiptScanner?.reset();const e=db.entries.find(e=>e.id===id);editing=e?.id||null;$('entryForm').reset();$('entryTitle').textContent=e?'Edytuj wydatek':'Nowy wydatek';$('entryError').textContent='';
- $('entryCar').innerHTML=db.cars.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');$('entryCar').value=e?.carID||db.active;
- $('kind').value=e?.kind||'fuel';$('date').value=e?.date||today();$('cost').value=e?.cost??'';$('km').value=e?.km??'';$('liters').value=e?.liters??'';$('full').checked=e?.full??true;$('category').value=e?.category||'Myjnia';$('note').value=e?.note||'';toggleKind();$('entryDialog').showModal();
+ window.receiptScanner?.reset();
+ const entry=db.entries.find(entry=>entry.id===id);
+ editing=entry?.id||null;
+ draftEntryId=editing||uuid();
+ $('entryForm').reset();
+ $('entryTitle').textContent=entry?'Edytuj wydatek':'Nowy wydatek';
+ $('entryError').textContent='';
+ $('entryCar').innerHTML='<option value="">Bez samochodu</option>'+db.cars.map(car=>'<option value="'+esc(car.id)+'">'+esc(car.name)+'</option>').join('');
+ $('entryCar').value=entry?.carID||db.active||'';
+ $('kind').value='fuel';
+ $('date').value=entry?.date||today();
+ $('transactionTotal').value=entry?entry.cost.toFixed(2):'';
+ totalManual=!!entry;
+ $('cost').value=entry&&entry.kind==='fuel'?(entry.partsVersion===1?entry.fuelCost??'':entry.cost):'';
+ transactionItems=entry?(entry.partsVersion===1?entry.items.map(item=>({...item})):entry.kind==='expense'?[{name:entry.category,amount:entry.cost}]:[]):[];
+ $('km').value=entry?.km??'';
+ $('liters').value=entry?.liters??'';
+ $('full').checked=entry?.full??true;
+ $('note').value=entry?.note||'';
+ if(!transactionItems.length)transactionItems.push({name:'',amount:''});
+ renderTransactionItems();toggleKind();updateTransactionTotal();
+ updateEntryViewport();$('entryDialog').showModal();
 }
 function updateUnitPrice(){const cost=parse($('cost').value),liters=parse($('liters').value),price=cost/liters;$('unitPrice').value=Number.isFinite(price)&&cost>0&&liters>0?price.toFixed(2):'';$('unitPrice').textContent=Number.isFinite(price)&&cost>0&&liters>0?money(price)+'/l':'— zł/l';}
-$('unitPrice').addEventListener('input',()=>{const price=parse($('unitPrice').value),liters=parse($('liters').value);if(price>0&&liters>0)$('cost').value=(Math.round(price*liters*100)/100).toFixed(2);});
-$('cost').addEventListener('input',updateUnitPrice);$('liters').addEventListener('input',updateUnitPrice);
-function toggleKind(){updateUnitPrice();const fuel=$('kind').value==='fuel';$('fuelFields').hidden=!fuel;$('litersField').hidden=!fuel;$('kmField').hidden=!fuel;$('expenseFields').hidden=fuel;$('km').required=fuel;$('liters').required=fuel;}
+function updateFuelCost(){
+ const litersText=$('liters').value.trim(),priceText=$('unitPrice').value.trim();
+ const liters=parse(litersText),price=parse(priceText);
+ $('cost').value=Number.isFinite(liters)&&liters>0&&Number.isFinite(price)&&price>0?(Math.round(liters*price*100)/100).toFixed(2):'';
+ updateTransactionTotal();
+}
+$('unitPrice').addEventListener('input',updateFuelCost);
+$('liters').addEventListener('input',updateFuelCost);
+$('cost').addEventListener('input',()=>{updateUnitPrice();updateTransactionTotal();});
+function toggleKind(){
+ updateUnitPrice();
+ $('fuelFields').hidden=false;$('litersField').hidden=false;$('kmField').hidden=false;$('expenseFields').hidden=true;
+ $('km').required=false;$('liters').required=false;
+}
 $('kind').onchange=toggleKind;
-$('entryForm').onsubmit=e=>{e.preventDefault();
- const fuel=$('kind').value==='fuel',cost=parse($('cost').value),km=parse($('km').value),liters=parse($('liters').value);
- if(!Number.isFinite(cost)||cost<=0){$('entryError').textContent='Koszt musi być liczbą większą od zera.';return;}
- if(fuel&&(!Number.isFinite(km)||km<0||!Number.isFinite(liters)||liters<=0)){$('entryError').textContent='Podaj poprawny przebieg i liczbę litrów większą od zera.';return;}
- const next=copy(),value={id:editing||uuid(),carID:$('entryCar').value,date:$('date').value,cost,kind:fuel?'fuel':'expense',km:fuel?km:null,liters:fuel?liters:null,full:fuel&&$('full').checked,category:fuel?'Paliwo':$('category').value,note:$('note').value.trim()};
- const existingIndex=next.entries.findIndex(i=>i.id===value.id);
- if(existingIndex>=0)next.entries[existingIndex]=value;else next.entries.push(value);
- try{validate(next);}catch(err){$('entryError').textContent=err.message;return;}
- if(save(next)){if(!editing)window.fuelAnalytics?.track('Expense Added');$('entryDialog').close();toast(editing?'Zapisano zmiany.':'Dodano wpis.');}
+$('entryForm').onsubmit=event=>{
+ event.preventDefault();
+ try{
+  const fuelCost=moneyInput($('cost').value),items=readTransactionItems();
+  const unitPrice=moneyInput($('unitPrice').value);
+  if(unitPrice!==null&&unitPrice<=0)throw Error('Cena za litr musi być dodatnia.');
+  updateTransactionTotal();
+  const total=moneyInput($('transactionTotal').value);
+  if(!(total>0))throw Error('Wydatek łącznie musi być liczbą większą od zera.');
+  const km=$('km').value.trim()===''?null:parse($('km').value);
+  const liters=$('liters').value.trim()===''?null:parse($('liters').value);
+  const hasFuel=fuelCost!==null||liters!==null||unitPrice!==null;
+  const entry={id:draftEntryId||editing||uuid(),partsVersion:1,carID:$('entryCar').value||null,date:$('date').value||today(),
+   cost:total,fuelCost,items,kind:hasFuel?'fuel':'expense',km,liters,full:hasFuel&&$('full').checked,
+   category:hasFuel?'Paliwo':'Inne',note:$('note').value.trim()};
+  const next=copy(),index=next.entries.findIndex(item=>item.id===entry.id);
+  if(index>=0)next.entries[index]=entry;else next.entries.push(entry);
+  validate(next);
+  if(save(next)){if(!editing)window.fuelAnalytics?.track('Expense Added');$('entryDialog').close();toast(editing?'Zapisano zmiany.':'Dodano wpis.');}
+ }catch(error){$('entryError').textContent=error.message;}
 };
 function openCar(id=null){editingCar=id;$('carTitle').textContent=id?'Edytuj samochód':'Dodaj samochód';$('carName').value=db.cars.find(c=>c.id===id)?.name||'';$('carTheme').innerHTML=themeOptions(db.cars.find(c=>c.id===id)?.theme||'',true);$('carDialog').showModal();}
 $('carForm').onsubmit=e=>{e.preventDefault();const name=$('carName').value.trim();if(!name)return;const next=copy();if(editingCar)Object.assign(next.cars.find(c=>c.id===editingCar),{name,theme:$('carTheme').value});else{const car={id:uuid(),name,theme:$('carTheme').value};next.cars.push(car);next.active=car.id;}if(save(next)){$('carDialog').close();toast('Zapisano samochód.');}};
@@ -218,14 +406,14 @@ async function loadCard(e){const file=e.target.files[0];if(!file)return;try{
  const scale=Math.min(1,1800/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
  const next=copy();next.card=canvas.toDataURL('image/jpeg',.95);if(save(next))toast('Zapisano obraz karty.');
  }catch(err){toast(err.message||'Nie udało się odczytać obrazu.');}}
-const csvColumns=['typ','samochod','data','rodzaj','koszt','przebieg','litry','do_pelna','kategoria','notatka','kolor','miesiac','limit','wartosc'];
+const csvColumns=['typ','samochod','data','rodzaj','koszt','przebieg','litry','do_pelna','kategoria','notatka','kolor','miesiac','limit','wartosc','transakcja','koszt_paliwa','pozycje'];
 function toCSV(data=db){
  const rows=[];const add=obj=>rows.push(csvColumns.map(k=>obj[k]??''));
  add({typ:'ustawienia',kolor:data.theme,limit:data.budget,wartosc:data.cars.find(c=>c.id===data.active)?.name||''});
  for(const c of data.cars)add({typ:'samochod',samochod:c.name,kolor:c.theme||''});
  for(const [m,n] of Object.entries(data.budgets))add({typ:'limit',miesiac:m,limit:n});
  if(data.card)add({typ:'karta',wartosc:data.card});
- for(const e of data.entries)add({typ:'wpis',samochod:data.cars.find(c=>c.id===e.carID).name,data:e.date,rodzaj:e.kind==='fuel'?'tankowanie':'wydatek',koszt:e.cost,przebieg:e.km,litry:e.liters,do_pelna:e.kind==='fuel'?(e.full?'tak':'nie'):'',kategoria:e.category,notatka:e.note});
+ for(const e of data.entries)add({typ:'wpis',samochod:data.cars.find(c=>c.id===e.carID)?.name||'',data:e.date,rodzaj:e.kind==='fuel'?'tankowanie':'wydatek',koszt:e.cost,przebieg:e.km,litry:e.liters,do_pelna:e.kind==='fuel'?(e.full?'tak':'nie'):'',kategoria:e.category,notatka:e.note,transakcja:e.partsVersion===1?'tak':'',koszt_paliwa:e.partsVersion===1?e.fuelCost??'':'',pozycje:e.partsVersion===1?JSON.stringify(e.items):''});
  return '\uFEFF'+[csvColumns,...rows].map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n');
 }
 function parseCSV(text){
@@ -237,7 +425,7 @@ function parseCSV(text){
  else if(c==='\r'||c==='\n'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(value);if(row.some(x=>x!==''))rows.push(row);row=[];value='';closed=false;}
  else{if(closed||c==='"')throw Error('Niepoprawne cudzysłowy CSV.');value+=c;}}
  if(quoted)throw Error('Niezamknięty cudzysłów CSV.');row.push(value);if(row.some(x=>x!==''))rows.push(row);
- const header=rows.shift();if(!header||header.length!==csvColumns.length||csvColumns.some(k=>!header.includes(k)))throw Error('Niepoprawny nagłówek CSV. Użyj eksportu aplikacji.');
+ const header=rows.shift();if(!header||![csvColumns.length,csvColumns.length-3].includes(header.length)||new Set(header).size!==header.length||csvColumns.slice(0,14).some(k=>!header.includes(k))||(header.length===csvColumns.length&&csvColumns.some(k=>!header.includes(k))))throw Error('Niepoprawny nagłówek CSV. Użyj eksportu aplikacji.');
  const next=fresh();let activeName='',settings=false;const carByName=name=>next.cars.find(c=>c.name.toLocaleLowerCase('pl')===name.toLocaleLowerCase('pl'));
  const objects=rows.map((r,i)=>{if(r.length!==header.length)throw Error('Niepoprawna liczba kolumn w rekordzie '+(i+2));return Object.fromEntries(header.map((k,j)=>[k,r[j]]));});
  for(const r of objects){if(r.typ==='ustawienia'){if(settings)throw Error('Powtórzony wiersz ustawień.');settings=true;next.theme=r.kolor;next.budget=parse(r.limit);activeName=r.wartosc;}
@@ -246,7 +434,7 @@ function parseCSV(text){
  else if(r.typ==='karta'){if(next.card)throw Error('Powtórzona karta.');next.card=r.wartosc;}
  else if(r.typ!=='wpis')throw Error('Nieznany typ wiersza: '+r.typ);}
  if(!settings)throw Error('Brak wiersza ustawień.');
- for(const r of objects.filter(r=>r.typ==='wpis')){const name=r.samochod.trim();let car=carByName(name);if(!car){car={id:uuid(),name,theme:''};next.cars.push(car);}const fuel=r.rodzaj==='tankowanie';if(!fuel&&r.rodzaj!=='wydatek')throw Error('Rodzaj wpisu: tankowanie lub wydatek.');if(fuel&&!['tak','nie'].includes(r.do_pelna.toLowerCase()))throw Error('Do pełna: tak lub nie.');next.entries.push({id:uuid(),carID:car.id,date:r.data,kind:fuel?'fuel':'expense',cost:parse(r.koszt),km:fuel?parse(r.przebieg):null,liters:fuel?parse(r.litry):null,full:fuel&&r.do_pelna.toLowerCase()==='tak',category:fuel?'Paliwo':r.kategoria,note:r.notatka});}
+ for(const r of objects.filter(r=>r.typ==='wpis')){const name=r.samochod.trim();let car=carByName(name);if(!car&&name){car={id:uuid(),name,theme:''};next.cars.push(car);}const fuel=r.rodzaj==='tankowanie';if(!fuel&&r.rodzaj!=='wydatek')throw Error('Rodzaj wpisu: tankowanie lub wydatek.');if(fuel&&!['tak','nie'].includes(r.do_pelna.toLowerCase()))throw Error('Do pełna: tak lub nie.');next.entries.push({id:uuid(),carID:car?.id||null,date:r.data,kind:fuel?'fuel':'expense',cost:parse(r.koszt),km:(fuel||r.transakcja==='tak')&&r.przebieg.trim()!==''?parse(r.przebieg):null,liters:fuel&&r.litry.trim()!==''?parse(r.litry):null,full:fuel&&r.do_pelna.toLowerCase()==='tak',category:fuel?'Paliwo':r.kategoria,note:r.notatka,...(r.transakcja==='tak'?{partsVersion:1,fuelCost:r.koszt_paliwa.trim()===''?null:parse(r.koszt_paliwa),items:JSON.parse(r.pozycje)}:{})});}
  next.active=carByName(activeName)?.id||next.cars[0]?.id||null;return validate(next);
 }
 function exportData(){const blob=new Blob([toCSV()],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='FuelTracker-kopia-'+today()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
