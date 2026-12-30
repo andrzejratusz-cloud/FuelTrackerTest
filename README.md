@@ -163,3 +163,9 @@ Podbito APP_VERSION i cache Service Workera do v47. Release notes dostępne są 
 
 Publikacja z v45: podmień index.html, receipt.js, i18n.js oraz sw.js. Paczka zawiera także pozostałe dotychczasowe zasoby. Pozostaw własną konfigurację, jeśli została zmieniona na serwerze. Nie jest wymagana migracja tabel Supabase. Na wszystkich urządzeniach wspólnego garażu zainstaluj bieżącą wersję przez Ustawienia → Sprawdź aktualizacje.
 Wyniki i ograniczenia testów: TESTY-v47.md. Nie publikowano automatycznie na GitHub Pages.
+
+## v48 — krótszy formularz i zwarta historia
+Usunięto dopiski opcjonalnie z etykiet formularza wydatku, zmniejszono etykiety do 12 px. Łączny koszt ma pogrubienie i gwiazdkę. Puste pole przy próbie zapisu pokazuje komunikat Łączny koszt (zł) — uzupełnij pole obowiązkowe. Wpisanie kwoty lub automatyczne wyliczenie jej z pozycji usuwa błąd. Koszt nadal można wyliczyć z paliwa i innych pozycji; format danych pozostaje bez zmian.
+Opis skanowania skrócono do jednego zdania. Rodzaj innego wydatku jest listą: Myjnia, Parking, Serwis, Ubezpieczenie, Karnet, Zakupy i Inne. Pierwsza pozycja nie ma przycisku Usuń; kolejne można usuwać. Nazwy otrzymane z OCR lub zapisane w starszych wersjach są zachowane jako dodatkowa wybrana opcja listy.
+W historii kwota i przyciski Edytuj/Usuń są w jednej kolumnie, z odstępem 6 px. Przyciski nie tworzą osobnego wiersza pod całym wpisem. Zachowano przewijanie formularza i pasek nad klawiaturą z v47. Zaktualizowano tłumaczenia PL/EN, release notes i cache PWA.
+Publikacja z v47: podmień index.html, i18n.js oraz sw.js. Pozostałe pliki są bez zmian. Nie jest wymagana migracja danych ani Supabase. Szczegóły w TESTY-v48.md. Paczka nie została automatycznie opublikowana na GitHub Pages.

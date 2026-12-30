@@ -2,6 +2,13 @@
 (() => {
  'use strict';
  const dictionary={
+ "Krótszy formularz, lista rodzajów wydatków i zwarta historia.": "A shorter form, expense type dropdowns and compact history.",
+ "Łączny koszt (zł) — uzupełnij pole obowiązkowe.": "Total cost (PLN) — complete the required field.",
+ "Wybierz rodzaj wydatku": "Choose an expense type",
+ "Notatka": "Note",
+ "Karnet": "Pass",
+ "Zakupy": "Shopping",
+ "Zrób wyraźne zdjęcie całego paragonu.": "Take a clear photo of the entire receipt.",
  "Przyciski formularza nad klawiaturą i osobne przewijanie pól.": "Form actions above the keyboard with independently scrollable fields.",
  "Łączny koszt (zł)": "Total cost (PLN)",
  "Paliwo": "Fuel",
